@@ -1,0 +1,122 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <map>
+
+const std::string USERS_DB_FILE = "users.txt";
+std::map<std::string, std::string> users;
+
+void load_users() {
+    std::ifstream file(USERS_DB_FILE);
+    if (file.is_open()) {
+        std::string username, password;
+        while (file >> username >> password) {
+            users[username] = password;
+        }
+        file.close();
+    }
+}
+
+void save_users() {
+    std::ofstream file(USERS_DB_FILE);
+    if (file.is_open()) {
+        for (const auto& pair : users) {
+            file << pair.first << " " << pair.second << std::endl;
+        }
+        file.close();
+    }
+}
+
+void register_user() {
+    std::string username, password;
+    std::cout << "\n--- User Registration ---" << std::endl;
+    std::cout << "Enter a new username: ";
+    std::cin >> username;
+
+    if (users.find(username) != users.end()) {
+        std::cout << "Error: Username already exists. Please choose a different one." << std::endl;
+        return;
+    }
+
+    std::cout << "Enter a password: ";
+    std::cin >> password;
+
+    users[username] = password;
+    save_users();
+    std::cout << "Registration successful! You can now log in." << std::endl;
+}
+
+void forgot_password() {
+    std::string username;
+    std::cout << "\n--- Forgot Password ---" << std::endl;
+    std::cout << "Enter your username: ";
+    std::cin >> username;
+
+    if (users.find(username) != users.end()) {
+        std::cout << "Your password is: " << users[username] << std::endl;
+    } else {
+        std::cout << "Error: Username not found. Please register a new account." << std::endl;
+    }
+}
+
+void login_user() {
+    std::string username, password;
+    std::cout << "\n--- User Login ---" << std::endl;
+    std::cout << "Enter your username: ";
+    std::cin >> username;
+    std::cout << "Enter your password: ";
+    std::cin >> password;
+
+    if (users.find(username) != users.end() && users[username] == password) {
+        std::cout << "Login successful. Welcome, " << username << "!" << std::endl;
+    } else {
+        std::cout << "Error: Invalid username or password or not registered user." << std::endl;
+        std::cout << "\nOptions:\n1. Forgot Password\n2. Register New User\n3. Back to Main Menu\nEnter your choice: ";
+        int option;
+        std::cin >> option;
+
+        switch (option) {
+            case 1:
+                forgot_password();
+                break;
+            case 2:
+                register_user();
+                break;
+            case 3:
+            default:
+                std::cout << "Returning to main menu..." << std::endl;
+                break;
+        }
+    }
+}
+
+int main() {
+    load_users();
+
+    while (true) {
+        std::cout << "\n--- Main Menu ---" << std::endl;
+        std::cout << "1. Register" << std::endl;
+        std::cout << "2. Login" << std::endl;
+        std::cout << "3. Exit" << std::endl;
+        std::cout << "Enter your choice: ";
+
+        int choice;
+        std::cin >> choice;
+
+        switch (choice) {
+            case 1:
+                register_user();
+                break;
+            case 2:
+                login_user();
+                break;
+            case 3:
+                std::cout << "Exiting the system. Goodbye!" << std::endl;
+                return 0;
+            default:
+                std::cout << "Invalid choice. Please try again." << std::endl;
+        }
+    }
+
+    return 0;
+}
